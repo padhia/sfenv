@@ -8,12 +8,13 @@ import cats.syntax.all.*
 type FromRole = (Ident, Ident) => String
 
 enum Sql:
-  case Txt(text: String)              extends Sql
-  case Sys(template: Ident => String) extends Sql
-  case Sec(template: Ident => String) extends Sql
+  case Txt(text: String)                           extends Sql
+  case Sys(template: Ident => String)              extends Sql
+  case Sec(template: Ident => String)              extends Sql
+  case Grant(template: (String, String) => String) extends Sql
 
-case class SqlStmt(use: Admin, text: Sql, forAll: Boolean = false, isForeign: Boolean = false):
-  def resolve(sysAdmin: Ident, secAdmin: Ident): (Ident, String) =
+case class SqlStmt(use: Admin, text: Sql, isForeign: Boolean = false):
+  def resolve(sysAdmin: Ident, secAdmin: Ident)(using genGrant: GenGrant): Chain[(Ident, String)] =
     val useId = use match
       case Admin.Sys    => sysAdmin
       case Admin.Sec    => secAdmin
@@ -22,11 +23,17 @@ case class SqlStmt(use: Admin, text: Sql, forAll: Boolean = false, isForeign: Bo
       case Admin.UsrAdm => Ident("USERADMIN")
 
     val textId = text match
-      case Sql.Txt(x) => x
-      case Sql.Sys(f) => f(sysAdmin)
-      case Sql.Sec(f) => f(secAdmin)
+      case Sql.Txt(x)   => Chain(x)
+      case Sql.Sys(f)   => Chain(f(sysAdmin))
+      case Sql.Sec(f)   => Chain(f(secAdmin))
+      case Sql.Grant(f) =>
+        import GenGrant.*
+        genGrant match
+          case All       => Chain(f("", " FUTURE"), f("", " ALL"))
+          case Future    => Chain(f("", " FUTURE"))
+          case Inherited => Chain(f(" INHERITED", " ALL"))
 
-    (useId, textId)
+    textId.map((useId, _))
 
 object SqlStmt:
   extension (sql: String)
@@ -37,10 +44,10 @@ object SqlStmt:
     def alt: String  = show"ALTER $sql IF EXISTS"
 
   extension (stmts: Chain[SqlStmt])
-    def resolve(sysAdm: Ident, secAdm: Ident): Chain[(Ident, String)] = stmts.map(_.resolve(sysAdm, secAdm))
+    def resolve(sysAdm: Ident, secAdm: Ident)(using GenGrant): Chain[(Ident, String)] = stmts.flatMap(_.resolve(sysAdm, secAdm))
 
-  def sqlStream(sysAdmin: Ident, secAdmin: Ident)(xs: Chain[SqlStmt]): Chain[String] =
-    xs.map(_.resolve(sysAdmin, secAdmin))
+  def sqlStream(sysAdmin: Ident, secAdmin: Ident)(xs: Chain[SqlStmt])(using GenGrant): Chain[String] =
+    xs.resolve(sysAdmin, secAdmin)
       .foldLeft((Option.empty[Ident], Chain.empty[String])): (acc, x) =>
         val (prev, ys) = acc
         val (curr, y)  = x

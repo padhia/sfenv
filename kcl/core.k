@@ -26,7 +26,7 @@ schema Config:
 
 schema Options:
     drop: "all" | "local" | "none" = "local"
-    only_futures: bool = False
+    grant: "all" | "future" | "inherited" = "all"
 
 schema Account:
     params: {str:any} = {}

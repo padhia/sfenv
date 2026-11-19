@@ -33,7 +33,7 @@ jobs:
             src: result/bin/sfenv
           - os: windows
             arch: x86_64
-            runner: windows-latest
+            runner: windows-2022
             ext: ".exe"
             src: out/nativeLink.dest/out.exe
     steps:

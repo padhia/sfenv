@@ -60,9 +60,12 @@ Command Parameters:
     - `all`: Emits all `DROP` statements active for direct execution.
     - `local`: Comments out potentially destructive `DROP` statements affecting local databases and schemas while leaving non-destructive statements active.
     - `none`: Comments out all `DROP` statements across the generated script.
-- `-F, --only-future`: Restricts schema-level grant generation exclusively to `FUTURE` privileges, bypassing explicit `ALL` grants to optimize execution performance on expansive schemas.
+- `--gen-grant <all|future|inherited>`: Controls the kind of object-level `GRANT` statements generated (default: `all`).
+    - `all`: Emits both `FUTURE` and `ALL` grants.
+    - `future`: Emits only `FUTURE` grants, bypassing explicit `ALL` grants to optimize execution performance on expansive schemas.
+    - `inherited`: Emits a single `GRANT INHERITED <privilege> ON ALL <object-type> IN SCHEMA ...` statement per privilege in place of the `FUTURE`/`ALL` pair.
 
-The `--gen-drop` and `--only-future` parameters may also be declared persistent under the `options` block within the rules file using `drop` and `only-future` properties, respectively. Command-line flags explicitly override configuration file settings.
+The `--gen-drop` and `--gen-grant` parameters may also be declared persistent under the `options` block within the rules file using `drop` and `grant` properties, respectively. Command-line flags explicitly override configuration file settings.
 
 ## Choosing a Rules File Format
 

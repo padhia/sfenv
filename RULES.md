@@ -86,7 +86,7 @@ A YAML/JSON object containing _options_ that control SQL code generation.
 
 ```yaml
 options:
-    only_futures: true
+    grant: future
     drops: non-local
 ```
 
@@ -99,7 +99,10 @@ Notes:
 - `create_roles` controls whether DDLs for managing _account-level roles_ are generated or not.
     - Note that database-level roles are always generated when required
 - `create_warehouse` controls whether DDLs for managing _account-level roles_ are generated or not.
-- `only_futures`: generate `ALL` in addition to `FUTURE` grants
+- `grant`: controls which kind of object `GRANT` statements are generated (default: `all`)
+    - `all`: generate both `FUTURE` and `ALL` grants
+    - `future`: generate only `FUTURE` grants
+    - `inherited`: generate [`INHERITED`](https://docs.snowflake.com/en/user-guide/inherited-grants-intro) grants
 - `drops`: controls generation of `DROP` statements
     - `non-local`: generate `DROP` for objects that are not local (for example shares)
     - `all`: generate `DROP` statements

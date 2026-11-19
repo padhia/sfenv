@@ -60,13 +60,12 @@ case class SfEnv(
     prev
       .map(p => alter(p))
       .getOrElse(create)
-      .through(if genGrant == GenGrant.Future then _.filter(!_.forAll) else identity)
       .map(maskDropStmt)
       .through(SqlStmt.sqlStream(sysAdm, secAdm))
       .through(prettify)
 
   def adminRoleSqls =
-    show"""|USE ROLE USERADMIN;
+    show"""|USE ROLE SECURITYADMIN;
            |
            |CREATE ROLE IF NOT EXISTS ${secAdm};
            |GRANT ROLE ${secAdm} TO ROLE USERADMIN;

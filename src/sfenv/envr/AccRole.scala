@@ -14,7 +14,7 @@ object AccRole:
   def apply(name: String, privs: SortedMap[String, List[String]]): Either[String, AccRole] =
     for
       roleName <- RoleName(name)
-      roles <- privs.get("role").getOrElse(List.empty).traverse(RoleName.apply).map(SortedSet.from)
+      roles    <- privs.get("role").getOrElse(List.empty).traverse(RoleName.apply).map(SortedSet.from)
       privileges = privs.filter(_._1 != "role").map((kind, values) => (Ident(kind), SortedSet.from(values.map(UString.apply))))
     yield AccRole(roleName, roles, privileges)
 
@@ -37,14 +37,7 @@ object AccRole:
               case RoleName.Access(db, _, _) if objType == Ident("DATABASE") =>
                 Chain(Permit(show"$privs ON DATABASE $db", ar.name))
               case RoleName.Access(_, _, _) if objType != Ident("SCHEMA") =>
-                Chain("FUTURE", "ALL").map(x =>
-                  Permit(
-                    show"$privs ON $x ${objType.show.plural} IN SCHEMA $grantOn",
-                    Grantee.Role(ar.name),
-                    Admin.Sys,
-                    x == "ALL"
-                  )
-                )
+                Chain(Permit(privs, ar.name, show"$grantOn", objType.show.plural))
               case _ => Chain(Permit(show"$privs ON ${objType} $grantOn", ar.name))
 
         private def permit(roles: SortedSet[RoleName]): Chain[Permit[String]] =

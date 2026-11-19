@@ -34,7 +34,7 @@ object Main
     extends CommandIOApp(
       name = "sfenv",
       header = "Generate Snowflake DDL and DCL statements from Rule file",
-      version = "0.4.0-M1"
+      version = "0.4.0-M2"
     ):
   def genAdminSqls(env: EnvName, rules: Rules): IO[Unit] =
     IO.println(rules.resolve(env).adminRoleSqls)
@@ -65,7 +65,7 @@ object Main
         cEnv     = cRules.resolve(env)
         pEnv     = pRules.map(_.resolve(env))
         genDrop  = genDropCli.orElse(cRules.options.map(_.drop)).getOrElse(GenDrop.Local)
-        genGrant = genGrantCli.orElse(cRules.options.map(_.genGrant)).getOrElse(GenGrant.All)
+        genGrant = genGrantCli.orElse(cRules.options.map(_.grant)).getOrElse(GenGrant.All)
         sqls     = cEnv.genSqls(pEnv)(using genDrop, genGrant)
         _ <- (setQueryTag(queryTag) >> sqls.traverse_(x => IO.println(x))).whenA(!sqls.isEmpty)
       yield ()
@@ -80,12 +80,8 @@ object Main
       .map(_.toUpperCase)
       .withDefault("DEV")
 
-    val genDrop = Opts.option[GenDrop]("gen-drop", help = "DROP statements to comment out").orNone
-
-    val onlyNew = Opts
-      .flag("only-new", short = "N", help = "Generate grants for only FUTURE objects (skip ALL)")
-      .map(_ => GenGrant.Future)
-      .orNone
+    val genDrop   = Opts.option[GenDrop]("gen-drop", help = "DROP statements to comment out").orNone
+    val genGrants = Opts.option[GenGrant]("gen-grant", help = s"type of object GRANT statments to generate").orNone
 
     val queryTag = Opts
       .option[String]("query-tag", short = "T", help = "Set QUERY_TAG value for the session")
@@ -99,7 +95,7 @@ object Main
     val envCmd =
       val target = currRules.map(_.fold(RulesSource.Stdin)(RulesSource.NativePath(_)))
       val base   = baseRules.map(_.map(RulesSource.NativePath(_)))
-      (env, target, base, genDrop, onlyNew, queryTag).mapN(rbacSqls)
+      (env, target, base, genDrop, genGrants, queryTag).mapN(rbacSqls)
 
     val diffCmd = Opts.subcommand("diff", "Generate SQLs for differences between git states"):
       val commit   = Opts.argument[String]("commit")
@@ -109,7 +105,7 @@ object Main
       val case2 = (commit, fileName).mapN((x, f) => (f, Rev.Commit(x), Rev.WorkDir))
       val case3 = fileName.map((_, Rev.Index, Rev.WorkDir))
 
-      (env, case1 orElse case2 orElse case3, genDrop, onlyNew, queryTag).mapN:
+      (env, case1 orElse case2 orElse case3, genDrop, genGrants, queryTag).mapN:
         case (e, (f, from, to), d, g, q) =>
           rbacSqls(e, RulesSource.GitPath(f, to), Some(RulesSource.GitPath(f, from)), d, g, q)
 

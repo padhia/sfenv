@@ -28,10 +28,10 @@ enum GenDrop:
     case Never => "none"
 
 object GenDrop:
-  def apply(dropOpt: String): Either[String, GenDrop] =
+  def apply(value: String): Either[String, GenDrop] =
     GenDrop.values
-      .find(_.toString().toLowerCase() == dropOpt.toLowerCase())
-      .toRight(show"Invalid drop option $dropOpt; choose from: ${GenDrop.values.map(x => s"'$x'").mkString(", ")}")
+      .find(_.toString.equalsIgnoreCase(value))
+      .toRight(show"Invalid drop option $value; choose from: ${GenDrop.values.map(x => s"'$x'").mkString(", ")}")
 
   given Argument[GenDrop] = Argument.from(GenDrop.values.map(_.toString()).mkString("|"))(apply(_).toValidatedNel)
 

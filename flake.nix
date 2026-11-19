@@ -64,9 +64,9 @@
 
             outputHash =
               {
-                x86_64-linux = "sha256-GIEwv+oloFHNS0kyYREZq3P374K0+cqACOLxgpIK9vA=";
-                aarch64-darwin = "sha256-GIEwv+oloFHNS0kyYREZq3P374K0+cqACOLxgpIK9vA=";
-                aarch64-linux = "sha256-GIEwv+oloFHNS0kyYREZq3P374K0+cqACOLxgpIK9vA=";
+                x86_64-linux = "sha256-fmx+lBoCw0FbX1XMLwkuJu9bgiDivBvXMx+gOGbjOQ4=";
+                aarch64-darwin = "sha256-fmx+lBoCw0FbX1XMLwkuJu9bgiDivBvXMx+gOGbjOQ4=";
+                aarch64-linux = "sha256-fmx+lBoCw0FbX1XMLwkuJu9bgiDivBvXMx+gOGbjOQ4=";
               }
               .${system};
             outputHashAlgo = "sha256";
@@ -94,7 +94,7 @@
 
           packages.default = pkgs.stdenv.mkDerivation {
             pname = "sfenv";
-            version = "0.4.0-M1";
+            version = "0.4.0-M2";
             src = ./.;
 
             inherit nativeBuildInputs buildInputs;

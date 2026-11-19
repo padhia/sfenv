@@ -14,9 +14,6 @@ object Tags:
   def apply(values: (String, String)*): Tags = SortedMap.from(values.map((x, y) => (Ident(x), SqlLiteral(y))))
   def empty: Tags                            = SortedMap.empty
 
-enum GenGrant:
-  case All, Future
-
 /** Inserts ANSI color codes into a CLI help text block.
   *
   * Recognized elements:
