@@ -114,4 +114,9 @@
       inherit overlays;
       inherit (flake-utils.lib.eachDefaultSystem eachSystem) packages devShells;
     };
+
+  nixConfig = {
+    extra-substituters = [ "https://padhia.cachix.org" ];
+    extra-trusted-public-keys = [ "padhia.cachix.org-1:M5nG+Rtsg+aSWcFyktUUgyXf7fZkOOBqgvKdeSMBDaY=" ];
+  };
 }
