@@ -12,7 +12,7 @@
     }:
     let
       overlays.default = final: prev: {
-        sfenv = self.packages.${final.system}.default;
+        sfenv = self.packages.${final.stdenv.hostPlatform.system}.default;
       };
 
       eachSystem =
